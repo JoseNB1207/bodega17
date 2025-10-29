@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bodega 17 - Galería</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a3d2c 0%, #1a5d3f 50%, #0f4d35 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            color: #e8f5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            color: #a5d6a7;
+            text-shadow: 0 0 20px rgba(165, 214, 167, 0.5);
+            margin-bottom: 5px;
+            animation: fadeInDown 1.5s ease-out;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #c8e6c9;
+            animation: fadeInUp 1.5s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 800px;
+            height: 800px;
+        }
+
+        .circle-gallery {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #4caf50;
+            background: radial-gradient(circle at center, rgba(27, 94, 32, 0.3), rgba(46, 125, 50, 0.6));
+            box-shadow: 0 0 60px rgba(76, 175, 80, 0.5), inset 0 0 60px rgba(76, 175, 80, 0.3);
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 60px rgba(76, 175, 80, 0.5), inset 0 0 60px rgba(76, 175, 80, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 80px rgba(76, 175, 80, 0.7), inset 0 0 80px rgba(76, 175, 80, 0.5);
+            }
+        }
+
+        .center-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+        }
+
+        .center-logo {
+            cursor: pointer;
+            transition: all 0.5s ease;
+            margin-bottom: 30px;
+        }
+
+        .center-logo:hover {
+            transform: scale(1.1);
+        }
+
+        .center-logo h2 {
+            font-size: 2.5em;
+            color: #a5d6a7;
+            text-shadow: 0 0 30px rgba(165, 214, 167, 0.8);
+            margin: 0;
+            transition: all 0.5s ease;
+        }
+
+        .center-logo:hover h2 {
+            color: #c8e6c9;
+            text-shadow: 0 0 40px rgba(200, 230, 201, 1);
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.6);
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+        }
+
+        .photo-item {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            border: 4px solid #66bb6a;
+            box-shadow: 0 5px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .photo-item:hover {
+            transform: scale(1.15);
+            border-color: #a5d6a7;
+            box-shadow: 0 8px 35px rgba(165, 214, 167, 0.6);
+            z-index: 10;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .photo-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 61, 44, 0.95);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.5s ease;
+            border: 3px solid #66bb6a;
+            box-shadow: 0 10px 50px rgba(76, 175, 80, 0.5);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content img {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #81c784;
+        }
+
+        .modal-content h3 {
+            color: #a5d6a7;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .modal-content p {
+            color: #c8e6c9;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            color: #a5d6a7;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #e8f5e9;
+            transform: rotate(90deg);
+        }
+
+        .events-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 61, 44, 0.95);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .events-modal.active {
+            display: flex;
+            opacity: 1;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .events-content {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.5s ease;
+            border: 3px solid #66bb6a;
+            box-shadow: 0 10px 50px rgba(76, 175, 80, 0.5);
+        }
+
+        .events-modal.active .events-content {
+            transform: scale(1);
+        }
+
+        .event-item {
+            background: rgba(46, 125, 50, 0.3);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 15px;
+            border-left: 5px solid #66bb6a;
+            transition: all 0.4s ease;
+        }
+
+        .event-item:hover {
+            transform: translateX(10px);
+            background: rgba(46, 125, 50, 0.5);
+            border-left-color: #a5d6a7;
+        }
+
+        .event-item h4 {
+            color: #a5d6a7;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .event-item p {
+            color: #c8e6c9;
+            margin: 5px 0;
+        }
+
+        .event-date {
+            color: #81c784;
+            font-weight: bold;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            padding: 40px;
+            border-radius: 20px;
+            z-index: 1001;
+            border: 3px solid #66bb6a;
+            box-shadow: 0 10px 50px rgba(76, 175, 80, 0.5);
+        }
+
+        .upload-form.active {
+            display: block;
+        }
+
+        .upload-form input[type="text"],
+        .upload-form textarea {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #66bb6a;
+            border-radius: 10px;
+            background: rgba(27, 94, 32, 0.5);
+            color: #e8f5e9;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .upload-form input[type="text"]:focus,
+        .upload-form textarea:focus {
+            outline: none;
+            border-color: #a5d6a7;
+            box-shadow: 0 0 15px rgba(165, 214, 167, 0.5);
+        }
+
+        .upload-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 15px;
+            margin-right: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #558b2f, #33691e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 15px;
+        }
+
+        .cancel-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(85, 139, 47, 0.6);
+        }
+
+        @media (max-width: 900px) {
+            .gallery-container {
+                width: 90vw;
+                height: 90vw;
+                max-width: 600px;
+                max-height: 600px;
+            }
+
+            .photo-item {
+                width: 100px;
+                height: 100px;
+            }
+
+            .center-logo h2 {
+                font-size: 2em;
+            }
+
+            .upload-btn {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="upload-form" id="uploadForm">
+        <span class="close-btn" onclick="closeUploadForm()">&times;</span>
+        <h3 style="color: #a5d6a7; margin-bottom: 20px;">Sube tu foto</h3>
+        <input type="file" id="fileInput" accept="image/*" onchange="previewImage()">
+        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">Seleccionar Imagen</button>
+        <div id="preview" style="margin: 20px 0;"></div>
+        <input type="text" id="eventName" placeholder="Nombre del evento">
+        <textarea id="eventDescription" placeholder="Descripción del evento"></textarea>
+        <button class="submit-btn" onclick="uploadPhoto()">Subir</button>
+        <button class="cancel-btn" onclick="closeUploadForm()">Cancelar</button>
+    </div>
+
+    <div class="gallery-container">
+        <div class="circle-gallery" id="circleGallery">
+            <div class="center-content">
+                <div class="center-logo" onclick="showEvents()">
+                    <h2>BODEGA<br>17</h2>
+                </div>
+                <button class="upload-btn" onclick="openUploadForm()">+ Subir Foto</button>
+            </div>
+            <div id="photosContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <img id="modalImage" src="" alt="">
+            <h3 id="modalTitle"></h3>
+            <p id="modalDescription"></p>
+        </div>
+    </div>
+
+    <div class="events-modal" id="eventsModal">
+        <div class="events-content">
+            <span class="close-btn" onclick="closeEventsModal()">&times;</span>
+            <h3 style="color: #a5d6a7; margin-bottom: 20px; font-size: 2em;">Próximos Eventos</h3>
+            <div id="eventsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let photos = [
+            {
+                src: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400',
+                title: 'Concierto Indie',
+                description: 'Una noche mágica con sonidos alternativos y un ambiente único en Bodega 17.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400',
+                title: 'Exposición de Arte',
+                description: 'Artistas locales exhibieron sus obras en un espacio lleno de creatividad y color.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=400',
+                title: 'Fiesta de Verano',
+                description: 'Una celebración al aire libre con música, arte y mucha energía positiva.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400',
+                title: 'Workshop Creativo',
+                description: 'Taller de pintura y expresión artística para toda la comunidad.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=400',
+                title: 'Matrimonio Bohemio',
+                description: 'Una boda única celebrada en el corazón artístico de Bodega 17.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400',
+                title: 'Noche de Poesía',
+                description: 'Palabras que cobran vida en un espacio lleno de magia y expresión.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400',
+                title: 'DJ Set Electrónico',
+                description: 'Beats electrónicos que hicieron vibrar cada rincón de Bodega 17.'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=400',
+                title: 'Mercado Artesanal',
+                description: 'Artesanos locales mostrando su talento y creatividad.'
+            }
+        ];
+
+        let events = [
+            {
+                name: 'Noche de Jazz',
+                date: '2025-11-05',
+                description: 'Jazz en vivo con músicos locales e internacionales.'
+            },
+            {
+                name: 'Feria de Arte Urbano',
+                date: '2025-11-12',
+                description: 'Exposición y venta de arte urbano, grafiti y street art.'
+            },
+            {
+                name: 'Festival de Cine Independiente',
+                date: '2025-11-20',
+                description: 'Proyección de cortometrajes independientes latinoamericanos.'
+            },
+            {
+                name: 'Fiesta de Fin de Año',
+                date: '2025-12-31',
+                description: 'Cierre de año con música electrónica, arte y buena vibra.'
+            }
+        ];
+
+        let rotation = 0;
+        let currentPreviewFile = null;
+
+        function positionPhotos() {
+            const container = document.getElementById('photosContainer');
+            const radius = 280;
+            const centerX = 400;
+            const centerY = 400;
+            const angleStep = 360 / photos.length;
+
+            photos.forEach((photo, index) => {
+                const angle = (angleStep * index + rotation) * (Math.PI / 180);
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                let photoDiv = document.getElementById(`photo-${index}`);
+                if (!photoDiv) {
+                    photoDiv = document.createElement('div');
+                    photoDiv.className = 'photo-item';
+                    photoDiv.id = `photo-${index}`;
+                    photoDiv.onclick = () => openModal(index);
+                    
+                    const img = document.createElement('img');
+                    img.src = photo.src;
+                    img.alt = photo.title;
+                    
+                    photoDiv.appendChild(img);
+                    container.appendChild(photoDiv);
+                }
+
+                photoDiv.style.left = x - 75 + 'px';
+                photoDiv.style.top = y - 75 + 'px';
+            });
+        }
+
+        function rotateGallery() {
+            rotation += 0.15;
+            positionPhotos();
+            requestAnimationFrame(rotateGallery);
+        }
+
+        function openModal(index) {
+            const modal = document.getElementById('photoModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDescription = document.getElementById('modalDescription');
+
+            modalImage.src = photos[index].src;
+            modalTitle.textContent = photos[index].title;
+            modalDescription.textContent = photos[index].description;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photoModal');
+            modal.classList.remove('active');
+        }
+
+        function showEvents() {
+            const modal = document.getElementById('eventsModal');
+            const container = document.getElementById('eventsContainer');
+            
+            container.innerHTML = '';
+            
+            const today = new Date();
+            const upcomingEvents = events.filter(event => new Date(event.date) >= today)
+                                        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (upcomingEvents.length === 0) {
+                container.innerHTML = '<p style="color: #c8e6c9; text-align: center;">No hay eventos próximos programados.</p>';
+            } else {
+                upcomingEvents.forEach(event => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = 'event-item';
+                    
+                    const eventDate = new Date(event.date);
+                    const formattedDate = eventDate.toLocaleDateString('es-ES', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    
+                    eventDiv.innerHTML = `
+                        <h4>${event.name}</h4>
+                        <p class="event-date">${formattedDate}</p>
+                        <p>${event.description}</p>
+                    `;
+                    
+                    container.appendChild(eventDiv);
+                });
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeEventsModal() {
+            const modal = document.getElementById('eventsModal');
+            modal.classList.remove('active');
+        }
+
+        function openUploadForm() {
+            document.getElementById('uploadForm').classList.add('active');
+        }
+
+        function closeUploadForm() {
+            document.getElementById('uploadForm').classList.remove('active');
+            document.getElementById('fileInput').value = '';
+            document.getElementById('eventName').value = '';
+            document.getElementById('eventDescription').value = '';
+            document.getElementById('preview').innerHTML = '';
+            currentPreviewFile = null;
+        }
+
+        function previewImage() {
+            const file = document.getElementById('fileInput').files[0];
+            const preview = document.getElementById('preview');
+            
+            if (file) {
+                currentPreviewFile = file;
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" style="max-width: 100%; border-radius: 10px; border: 2px solid #66bb6a;">`;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function uploadPhoto() {
+            const eventName = document.getElementById('eventName').value;
+            const eventDescription = document.getElementById('eventDescription').value;
+            
+            if (!currentPreviewFile || !eventName || !eventDescription) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                photos.push({
+                    src: e.target.result,
+                    title: eventName,
+                    description: eventDescription
+                });
+                
+                closeUploadForm();
+                positionPhotos();
+            };
+            
+            reader.readAsDataURL(currentPreviewFile);
+        }
+
+        window.onclick = function(event) {
+            const photoModal = document.getElementById('photoModal');
+            const eventsModal = document.getElementById('eventsModal');
+            
+            if (event.target === photoModal) {
+                closeModal();
+            }
+            if (event.target === eventsModal) {
+                closeEventsModal();
+            }
+        }
+
+        positionPhotos();
+        rotateGallery();
+    </script>
+</body>
+</html>
